@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scout Report</title>
+<style>
+:root{
+  --grass:#2d5a27;--chalk:#f5f0e8;--night:#0f1a0d;
+  --red:#c0392b;--dugout:#1a2e18;--gold:#d4a843;
+  --border:#2e4a2b;--dim:rgba(245,240,232,0.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--night);color:var(--chalk);font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:14px;padding:8px;-webkit-text-size-adjust:100%;}
+.page{max-width:820px;margin:0 auto;background:var(--dugout);border:1px solid var(--border);}
+
+/* HEADER */
+.hdr{background:var(--grass);border-bottom:3px solid var(--gold);padding:14px 16px;}
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;}
+.hdr-title{font-size:24px;font-weight:900;color:var(--chalk);letter-spacing:2px;font-family:Georgia,serif;}
+.hdr-sub{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-top:3px;}
+.hdr-fields{font-size:11px;color:rgba(245,240,232,0.5);line-height:2.1;text-align:right;}
+.hdr-fields strong{color:var(--gold);}
+.hi{background:transparent;border:none;border-bottom:1px solid rgba(212,168,67,0.4);color:var(--gold);font-size:11px;width:95px;outline:none;padding:1px 3px;text-align:right;font-family:"Courier New",monospace;}
+.hi2{background:transparent;border:none;border-bottom:1px solid var(--border);color:rgba(245,240,232,0.7);font-size:11px;width:110px;outline:none;padding:1px 3px;text-align:right;font-family:"Courier New",monospace;}
+
+/* SECTIONS */
+.sec{padding:12px 16px;border-bottom:1px solid var(--border);}
+.sec.char-bg{background:rgba(45,90,39,0.07);}
+.sec-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.sec-icon{width:24px;height:24px;border:1px solid rgba(212,168,67,0.3);background:rgba(212,168,67,0.08);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.sec-title{font-size:15px;font-weight:700;color:var(--chalk);letter-spacing:1px;}
+.sec-note{font-size:10px;color:var(--dim);font-style:italic;margin-left:auto;}
+.sec-note.gold{color:var(--gold);}
+.sec-label{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:9px;display:flex;align-items:center;gap:8px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.s2{grid-column:span 2;}
+
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:3px;}
+.field label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(245,240,232,0.4);}
+.field input[type=text],.field input[type=date],.field select,.field textarea{
+  background:rgba(0,0,0,0.28);border:1px solid var(--border);
+  border-bottom:1px solid rgba(212,168,67,0.2);
+  color:var(--chalk);font-family:"Courier New",monospace;font-size:12px;
+  padding:5px 7px;outline:none;width:100%;
+  -webkit-appearance:none;border-radius:0;
+}
+.field select option{background:var(--dugout);}
+.field textarea{resize:vertical;min-height:56px;line-height:1.55;}
+
+/* ── RATING ROW ── */
+.rrow{
+  display:flex;
+  align-items:stretch;
+  padding:8px 0;
+  border-bottom:1px solid rgba(46,74,43,0.4);
+  gap:10px;
+}
+.rrow:last-of-type{border-bottom:none;}
+
+.rlabel{
+  flex:1;
+  font-size:12px;
+  color:#e8e0cc;
+  line-height:1.3;
+  padding-top:2px;
+}
+.rlabel small{display:block;font-size:9px;color:var(--dim);font-style:italic;margin-top:2px;}
+
+/* ── GRADE SELECT ── native dropdown, works everywhere ── */
+.grade-pick{
+  width:80px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.grade-pick label{
+  font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  color:rgba(245,240,232,0.35);text-align:center;
+}
+.grade-pick select{
+  width:100%;
+  padding:7px 4px;
+  font-size:14px;
+  font-weight:700;
+  text-align:center;
+  -webkit-appearance:none;
+  appearance:none;
+  border-radius:4px;
+  outline:none;
+  cursor:pointer;
+  border:2px solid var(--border);
+  background:rgba(0,0,0,0.35);
+  color:rgba(245,240,232,0.4);
+  font-family:-apple-system,Helvetica,Arial,sans-serif;
+  transition:border-color 0.15s,background 0.15s,color 0.15s;
+}
+.grade-pick select option{background:#1a2e18;color:var(--chalk);}
+/* Color based on value via JS-applied classes */
+.grade-pick select.v-low  {background:#5a1a1a;border-color:#c0392b;color:#ffaaaa;}
+.grade-pick select.v-mid  {background:#5a4200;border-color:#d4a843;color:#ffd980;}
+.grade-pick select.v-high {background:#1a4a1a;border-color:#4aaa44;color:#aaffaa;}
+
+.rnote{
+  width:100%;
+  margin-top:4px;
+}
+.rnote input{
+  width:100%;background:rgba(0,0,0,0.18);border:none;
+  border-bottom:1px solid var(--border);
+  color:rgba(245,240,232,0.7);font-family:"Courier New",monospace;
+  font-size:11px;padding:4px 3px;outline:none;font-style:italic;
+  -webkit-appearance:none;border-radius:0;
+}
+.rnote input::placeholder{color:rgba(245,240,232,0.2);}
+
+/* Wrap label+select and note in column */
+.rrow-inner{flex:1;display:flex;flex-direction:column;gap:4px;}
+.rrow-top{display:flex;align-items:flex-start;gap:10px;}
+
+/* CHECKBOXES */
+.cbgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;}
+.cbitem{display:flex;align-items:flex-start;gap:8px;padding:5px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.cbitem input[type=checkbox]{display:none;}
+.cbbox{width:20px;height:20px;border:2px solid #3e6a3b;background:transparent;flex-shrink:0;margin-top:1px;position:relative;transition:all 0.1s;}
+.cbitem input:checked+.cbbox{background:var(--gold);border-color:var(--gold);}
+.cbitem input:checked+.cbbox::after{content:'✓';position:absolute;top:-2px;left:2px;font-size:14px;color:var(--night);font-weight:900;}
+.cbtext{font-size:12px;color:#e8e0cc;line-height:1.3;}
+.cbtext small{display:block;font-size:9px;color:var(--dim);font-style:italic;}
+
+/* PROJECTION */
+.projgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.projitem{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:9px 5px;border:1px solid var(--border);transition:all 0.1s;-webkit-tap-highlight-color:transparent;}
+.projitem input[type=checkbox]{display:none;}
+.projitem input:checked~.projicon{border-color:var(--gold);background:rgba(212,168,67,0.15);}
+.projitem input:checked~.projlabel{color:var(--gold);}
+.projicon{width:30px;height:30px;border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.projlabel{font-size:9px;letter-spacing:1px;text-align:center;color:var(--dim);text-transform:uppercase;line-height:1.4;}
+
+/* SCORE SUMMARY */
+.summary-panel{background:rgba(0,0,0,0.25);border-bottom:1px solid var(--border);padding:14px 16px;}
+.summary-title{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.summary-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.scard{background:rgba(255,255,255,0.04);border:1px solid var(--border);padding:10px 8px;text-align:center;border-radius:2px;}
+.scard-val{font-size:26px;font-weight:900;font-family:Georgia,serif;color:var(--gold);line-height:1;margin-bottom:4px;}
+.scard-val.red{color:#ff6666;}
+.scard-val.green{color:#66dd66;}
+.scard-lbl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);}
+.cat-rows{display:flex;flex-direction:column;gap:7px;}
+.cat-row{display:flex;align-items:center;gap:10px;}
+.cat-name{font-size:11px;color:rgba(245,240,232,0.6);width:72px;flex-shrink:0;}
+.cat-bar-bg{flex:1;height:10px;background:rgba(255,255,255,0.07);border-radius:5px;overflow:hidden;}
+.cat-bar{height:100%;border-radius:5px;background:var(--gold);width:0%;transition:width 0.3s,background 0.3s;}
+.cat-score{font-size:12px;font-weight:700;color:var(--chalk);width:30px;text-align:right;flex-shrink:0;}
+
+/* OVERALL GRADE BOX */
+.gradebox{display:flex;align-items:center;gap:18px;padding:14px 16px;background:rgba(0,0,0,0.2);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.grade-circle{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;background:rgba(212,168,67,0.06);flex-shrink:0;}
+.grade-sel{background:transparent;border:none;font-family:Georgia,serif;font-size:28px;font-weight:bold;color:var(--gold);text-align:center;width:52px;outline:none;cursor:pointer;-webkit-appearance:none;}
+.grade-sel option{background:var(--dugout);font-size:16px;}
+.grade-lbl{font-size:9px;letter-spacing:2px;color:rgba(245,240,232,0.4);text-transform:uppercase;margin-top:4px;}
+.grade-fields{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:180px;}
+
+/* SIGNATURE */
+.sigfooter{padding:12px 16px;display:flex;gap:14px;flex-wrap:wrap;}
+.sigfield{display:flex;flex-direction:column;gap:3px;flex:1;min-width:80px;}
+.sigline{border-bottom:1px solid var(--border);height:24px;}
+.siglabel{font-size:9px;letter-spacing:2px;color:rgba(245,240,232,0.3);text-transform:uppercase;}
+
+.printbar{padding:10px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+.btn{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 16px;border:none;cursor:pointer;border-radius:2px;-webkit-tap-highlight-color:transparent;}
+.btnp{background:var(--gold);color:var(--night);}
+.btnr{background:transparent;border:1px solid #3e6a3b;color:rgba(245,240,232,0.6);}
+
+@media(max-width:500px){
+  .g4{grid-template-columns:1fr 1fr;}
+  .projgrid{grid-template-columns:repeat(2,1fr);}
+  .cbgrid{grid-template-columns:1fr;}
+  .grade-fields{grid-template-columns:1fr;}
+  .summary-grid{grid-template-columns:1fr 1fr;}
+}
+@media print{body{background:white;color:black;}.printbar,.summary-panel{page-break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-row">
+    <div>
+      <div class="hdr-title">Scout Report</div>
+      <div class="hdr-sub">Northeast Indiana ◆ Character-Based Evaluation</div>
+    </div>
+    <div class="hdr-fields">
+      <strong>REPORT #</strong> <input class="hi" type="text" id="rnum" placeholder="1001"><br>
+      DATE: <input class="hi2" type="date" id="rdate"><br>
+      SCOUT: <input class="hi2" type="text" placeholder="Your Name">
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER INFO -->
+<div class="sec">
+  <div class="sec-label">Player Information</div>
+  <div class="g3"><div class="field s2"><label>Full Name</label><input type="text" placeholder="Last, First"></div><div class="field"><label>Grad Year</label><input type="text" placeholder="20XX"></div></div>
+  <div class="g4">
+    <div class="field"><label>School</label><input type="text" placeholder="High School"></div>
+    <div class="field"><label>City</label><input type="text" placeholder="City"></div>
+    <div class="field"><label>Primary Pos.</label><select><option value="">--</option><option>C</option><option>1B</option><option>2B</option><option>3B</option><option>SS</option><option>LF</option><option>CF</option><option>RF</option><option>SP</option><option>RP</option><option>DH</option><option>MIF</option><option>OF</option></select></div>
+    <div class="field"><label>Secondary Pos.</label><select><option value="">--</option><option>C</option><option>1B</option><option>2B</option><option>3B</option><option>SS</option><option>LF</option><option>CF</option><option>RF</option><option>SP</option><option>RP</option><option>DH</option><option>N/A</option></select></div>
+  </div>
+  <div class="g4" style="margin-bottom:8px">
+    <div class="field"><label>B/T</label><select><option>R/R</option><option>L/L</option><option>L/R</option><option>R/L</option><option>S/R</option><option>S/L</option></select></div>
+    <div class="field"><label>Height</label><input type="text" placeholder="6'1&quot;"></div>
+    <div class="field"><label>Weight</label><input type="text" placeholder="185 lbs"></div>
+    <div class="field"><label>Body Type</label><select><option value="">--</option><option>Projectable</option><option>Athletic/Lean</option><option>Filled Out</option><option>Physical/Strong</option><option>Wiry</option></select></div>
+  </div>
+  <div class="g2">
+    <div class="field"><label>Head Coach</label><input type="text" placeholder="Coach Name"></div>
+    <div class="field"><label>Coach Contact</label><input type="text" placeholder="Phone / Email"></div>
+  </div>
+</div>
+
+<!-- OBSERVATION -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-icon">👁</div><div class="sec-title">Observation Context</div></div>
+  <div class="g4" style="margin-bottom:8px">
+    <div class="field"><label>Opponent</label><input type="text" placeholder="vs. Team"></div>
+    <div class="field"><label>Setting</label><select><option>Varsity Game</option><option>JV Game</option><option>Practice</option><option>Showcase</option><option>Tournament</option><option>Scrimmage</option></select></div>
+    <div class="field"><label>Weather</label><input type="text" placeholder="Conditions"></div>
+    <div class="field"><label># Times Seen</label><input type="text" placeholder="1"></div>
+  </div>
+  <div class="field"><label>Game / Event Notes</label><textarea placeholder="Describe context — competition level, game situation, anything relevant..."></textarea></div>
+</div>
+
+<!-- PHYSICAL / ATHLETIC TOOLS -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-icon">⚡</div><div class="sec-title">Physical &amp; Athletic Tools</div></div>
+  <div class="rrow">
+    <div class="rrow-inner">
+      <div class="rrow-top">
+        <div class="rlabel">Speed / Running<small>First step, baserunning, home-to-first</small></div>
+        <div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="tools"><option value="">—</option><option value="20">20 — Well Below Avg</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div>
+      </div>
+      <div class="rnote"><input type="text" placeholder="note..."></div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rrow-inner">
+      <div class="rrow-top">
+        <div class="rlabel">Arm Strength<small>Raw arm, not just accuracy</small></div>
+        <div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="tools"><option value="">—</option><option value="20">20 — Well Below Avg</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div>
+      </div>
+      <div class="rnote"><input type="text" placeholder="note..."></div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rrow-inner">
+      <div class="rrow-top">
+        <div class="rlabel">Athleticism<small>Movement quality, coordination</small></div>
+        <div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="tools"><option value="">—</option><option value="20">20 — Well Below Avg</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div>
+      </div>
+      <div class="rnote"><input type="text" placeholder="note..."></div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rrow-inner">
+      <div class="rrow-top">
+        <div class="rlabel">Baseball IQ<small>Situational awareness, decisions</small></div>
+        <div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="tools"><option value="">—</option><option value="20">20 — Well Below Avg</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div>
+      </div>
+      <div class="rnote"><input type="text" placeholder="note..."></div>
+    </div>
+  </div>
+</div>
+
+<!-- PITCHING -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-icon">⚾</div><div class="sec-title">Pitching Evaluation</div><div class="sec-note">Complete if applicable</div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Fastball Velocity<small>Current velo, projected ceiling</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="pitching"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Fastball Command<small>Location, both sides of plate</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="pitching"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Breaking Ball<small>Best secondary — bite, consistency</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="pitching"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Changeup / 3rd Pitch<small>Arm speed, deception</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="pitching"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Delivery / Mechanics<small>Repeatability, deception, effort</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="pitching"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Mound Presence<small>Grit, poise under pressure</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="pitching"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="field" style="margin-top:10px"><label>Pitch Mix / Arsenal Notes</label><textarea placeholder="List pitches, grips, spin observations, command of each..."></textarea></div>
+</div>
+
+<!-- HITTING -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-icon">🪵</div><div class="sec-title">Hitting Evaluation</div><div class="sec-note">Complete if applicable</div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Hit Tool<small>Bat-to-ball, contact, coverage</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="hitting"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Raw Power<small>Exit velo, strength potential</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="hitting"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Game Power<small>What shows in games now</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="hitting"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Bat Speed<small>Quickness through zone</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="hitting"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Plate Discipline<small>Zone recognition, chase rate</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="hitting"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Approach / IQ<small>Has a plan? Adjusts?</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="hitting"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+</div>
+
+<!-- DEFENSE -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-icon">🧤</div><div class="sec-title">Defensive Evaluation</div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Glove / Hands<small>Receiving, range, soft hands</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="defense"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Footwork<small>Infield: feed, pivot. OF: routes</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="defense"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Range<small>Gets to balls he should</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="defense"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Accuracy / Throws<small>Consistency, mechanics</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="defense"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Instincts / Positioning<small>Plays smart, anticipates</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="defense"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+</div>
+
+<!-- CHARACTER -->
+<div class="sec char-bg">
+  <div class="sec-hdr"><div class="sec-icon">🧠</div><div class="sec-title">Character &amp; Makeup</div><div class="sec-note gold">The Core of This Report</div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Coachability<small>Responds to instruction</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="makeup"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Competitiveness / Grit<small>Will to win, fights failure</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="makeup"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Teammate Quality<small>Lifts others, team-first</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="makeup"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Work Ethic<small>Preparation, extra reps</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="makeup"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Emotional Control<small>Steady under pressure</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="makeup"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+  <div class="rrow"><div class="rrow-inner"><div class="rrow-top"><div class="rlabel">Character / Integrity<small>On and off the field</small></div><div class="grade-pick"><label>Grade</label><select class="gpick" data-cat="makeup"><option value="">—</option><option value="20">20 — Well Below</option><option value="30">30 — Below Avg</option><option value="40">40 — Fringe</option><option value="50">50 — Average</option><option value="60">60 — Above Avg</option><option value="70">70 — Well Above</option><option value="80">80 — Elite</option></select></div></div><div class="rnote"><input type="text" placeholder="note..."></div></div></div>
+
+  <div class="sec-label" style="margin-top:14px;margin-bottom:9px;">Observed Behaviors</div>
+  <div class="cbgrid">
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Encourages teammates<small>Vocal, positive on bench</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Handles adversity well<small>Bounces back after errors/K's</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Adjusts mid-game<small>Changes based on feedback</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Elevates in big moments<small>High-leverage situations</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Controlled energy<small>High motor, not reckless</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Supports pitcher/teammates<small>Communication &amp; awareness</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Runs hard every play<small>Hustles to base always</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Communicates on defense<small>Calls, positioning</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Respectful / plays with class<small>Umpires &amp; opponents</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Leadership visible<small>Others look to him</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Intentional warm-up<small>Early, serious about reps</small></div></label>
+    <label class="cbitem"><input type="checkbox"><div class="cbbox"></div><div class="cbtext">Receives coaching well<small>Positive body language</small></div></label>
+  </div>
+  <div class="field" style="margin-top:12px"><label>Makeup Narrative</label><textarea style="min-height:72px" placeholder="Describe specific moments. What did you see? What did coaches say? Trust your gut — this matters most."></textarea></div>
+</div>
+
+<!-- ACADEMIC -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-icon">📚</div><div class="sec-title">Academic &amp; Off-Field</div></div>
+  <div class="g4" style="margin-bottom:8px">
+    <div class="field"><label>Est. GPA</label><select><option value="">Unknown</option><option>4.0+</option><option>3.5–3.9</option><option>3.0–3.4</option><option>2.5–2.9</option><option>2.0–2.4</option><option>Below 2.0</option></select></div>
+    <div class="field"><label>ACT / SAT</label><input type="text" placeholder="Score or Unknown"></div>
+    <div class="field"><label>Other Sports</label><input type="text" placeholder="Football, Basketball..."></div>
+    <div class="field"><label>Prior Interest?</label><select><option>Unknown</option><option>None Yet</option><option>Some D3/NAIA</option><option>Multiple Schools</option><option>D1 Interest</option></select></div>
+  </div>
+  <div class="g2">
+    <div class="field"><label>Intended Major</label><input type="text" placeholder="Engineering, Business, Undecided..."></div>
+    <div class="field"><label>Geographic Flexibility</label><select><option>Unknown</option><option>Stay Close (IN)</option><option>Midwest Flexible</option><option>Open to Anywhere</option></select></div>
+  </div>
+</div>
+
+<!-- PROJECTION -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-icon">🎯</div><div class="sec-title">Projected Level</div><div class="sec-note">Select all realistic fits</div></div>
+  <div class="projgrid">
+    <label class="projitem"><input type="checkbox"><div class="projicon">🏆</div><div class="projlabel">D1 NCAA</div></label>
+    <label class="projitem"><input type="checkbox"><div class="projicon">⭐</div><div class="projlabel">D2 NCAA</div></label>
+    <label class="projitem"><input type="checkbox"><div class="projicon">📘</div><div class="projlabel">D3 NCAA</div></label>
+    <label class="projitem"><input type="checkbox"><div class="projicon">🦅</div><div class="projlabel">NAIA</div></label>
+    <label class="projitem"><input type="checkbox"><div class="projicon">🏫</div><div class="projlabel">JUCO D1</div></label>
+    <label class="projitem"><input type="checkbox"><div class="projicon">🏫</div><div class="projlabel">JUCO D2/D3</div></label>
+    <label class="projitem"><input type="checkbox"><div class="projicon">📈</div><div class="projlabel">Needs Dev.</div></label>
+    <label class="projitem"><input type="checkbox"><div class="projicon">❓</div><div class="projlabel">Too Early</div></label>
+  </div>
+</div>
+
+<!-- SCORE SUMMARY -->
+<div class="summary-panel">
+  <div class="summary-title">Grade Summary</div>
+  <div class="summary-grid">
+    <div class="scard"><div class="scard-val" id="ov-avg">—</div><div class="scard-lbl">Overall Avg</div></div>
+    <div class="scard"><div class="scard-val" id="ov-count">0</div><div class="scard-lbl">Graded</div></div>
+    <div class="scard"><div class="scard-val" id="ov-top" style="font-size:14px;padding-top:6px;">—</div><div class="scard-lbl">Top Category</div></div>
+  </div>
+  <div class="cat-rows">
+    <div class="cat-row"><div class="cat-name">Tools</div><div class="cat-bar-bg"><div class="cat-bar" id="bar-tools"></div></div><div class="cat-score" id="sc-tools">—</div></div>
+    <div class="cat-row"><div class="cat-name">Pitching</div><div class="cat-bar-bg"><div class="cat-bar" id="bar-pitching"></div></div><div class="cat-score" id="sc-pitching">—</div></div>
+    <div class="cat-row"><div class="cat-name">Hitting</div><div class="cat-bar-bg"><div class="cat-bar" id="bar-hitting"></div></div><div class="cat-score" id="sc-hitting">—</div></div>
+    <div class="cat-row"><div class="cat-name">Defense</div><div class="cat-bar-bg"><div class="cat-bar" id="bar-defense"></div></div><div class="cat-score" id="sc-defense">—</div></div>
+    <div class="cat-row"><div class="cat-name">Makeup</div><div class="cat-bar-bg"><div class="cat-bar" id="bar-makeup"></div></div><div class="cat-score" id="sc-makeup">—</div></div>
+  </div>
+</div>
+
+<!-- OVERALL GRADE -->
+<div class="gradebox">
+  <div>
+    <div class="grade-circle"><select class="grade-sel"><option>—</option><option>A+</option><option>A</option><option>A-</option><option>B+</option><option>B</option><option>B-</option><option>C+</option><option>C</option><option>C-</option><option>D</option></select></div>
+    <div class="grade-lbl">Scout Grade</div>
+  </div>
+  <div class="grade-fields">
+    <div class="field"><label>Top Tool</label><input type="text" placeholder="e.g. Arm / Makeup"></div>
+    <div class="field"><label>Biggest Need</label><input type="text" placeholder="e.g. Bat Speed"></div>
+    <div class="field" style="grid-column:span 2"><label>One-Line Summary</label><input type="text" placeholder="Your single most important takeaway on this player"></div>
+  </div>
+</div>
+
+<!-- NARRATIVE -->
+<div class="sec">
+  <div class="sec-label">Scout's Summary</div>
+  <div class="field"><textarea style="min-height:90px" placeholder="Full narrative — who is this kid as a player and person? Tools, projection, program culture fit."></textarea></div>
+  <div class="field" style="margin-top:8px"><label>Programs to Target / Contacts Made</label><textarea style="min-height:50px" placeholder="List specific programs to contact or already reached out to..."></textarea></div>
+</div>
+
+<!-- SIGNATURE -->
+<div class="sigfooter">
+  <div class="sigfield"><div class="sigline"></div><div class="siglabel">Scout Signature</div></div>
+  <div class="sigfield"><div class="sigline"></div><div class="siglabel">Date</div></div>
+  <div class="sigfield" style="flex:2"><div class="sigline"></div><div class="siglabel">Scout Name (Print)</div></div>
+</div>
+<div class="printbar">
+  <button type="button" class="btn btnr" onclick="location.reload()">↺ Reset</button>
+  <button type="button" class="btn btnp" onclick="window.print()">Print / Save PDF</button>
+</div>
+
+</div>
+<script>
+function onGrade(sel) {
+  var v = parseInt(sel.value, 10);
+  sel.classList.remove('v-low','v-mid','v-high');
+  if (!isNaN(v)) {
+    if (v <= 30) sel.classList.add('v-low');
+    else if (v <= 50) sel.classList.add('v-mid');
+    else sel.classList.add('v-high');
+  }
+  updateSummary();
+}
+
+// Attach listeners via JS — works in iOS local files unlike inline onchange
+function attachListeners() {
+  var sels = document.querySelectorAll('select.gpick');
+  sels.forEach(function(s) {
+    s.addEventListener('change', function() { onGrade(s); });
+  });
+}
+
+var CATS = ['tools','pitching','hitting','defense','makeup'];
+var CAT_NAMES = {tools:'Tools',pitching:'Pitching',hitting:'Hitting',defense:'Defense',makeup:'Makeup'};
+
+function catAvg(cat) {
+  var sels = document.querySelectorAll('select.gpick[data-cat="'+cat+'"]');
+  var total=0, n=0;
+  sels.forEach(function(s){ var v=parseInt(s.value,10); if(!isNaN(v)){total+=v;n++;} });
+  return n>0 ? total/n : null;
+}
+
+function updateSummary() {
+  var allAvgs=[], topCat='—', topVal=0, totalGraded=0;
+  CATS.forEach(function(cat) {
+    var avg = catAvg(cat);
+    var bar = document.getElementById('bar-'+cat);
+    var sc  = document.getElementById('sc-'+cat);
+    if (avg !== null) {
+      totalGraded++;
+      allAvgs.push(avg);
+      var pct = ((avg-20)/60*100).toFixed(0);
+      sc.textContent = avg.toFixed(1);
+      bar.style.width = pct+'%';
+      bar.style.background = avg>=60 ? '#4aaa44' : avg>=40 ? '#d4a843' : '#c0392b';
+      if (avg > topVal) { topVal=avg; topCat=CAT_NAMES[cat]; }
+    } else {
+      sc.textContent = '—';
+      bar.style.width = '0%';
+    }
+  });
+  var ovEl = document.getElementById('ov-avg');
+  document.getElementById('ov-count').textContent = totalGraded;
+  document.getElementById('ov-top').textContent = topCat;
+  if (allAvgs.length>0) {
+    var ov = allAvgs.reduce(function(a,b){return a+b;},0)/allAvgs.length;
+    ovEl.textContent = ov.toFixed(1);
+    ovEl.className = 'scard-val'+(ov>=60?' green':ov<40?' red':'');
+  } else {
+    ovEl.textContent='—'; ovEl.className='scard-val';
+  }
+}
+
+attachListeners();
+
+try {
+  var t=new Date();
+  document.getElementById('rdate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+} catch(e){}
+try {
+  var n=parseInt(localStorage.getItem('srn')||'1000',10)+1;
+  document.getElementById('rnum').value=String(n).padStart(4,'0');
+  window.onbeforeprint=function(){localStorage.setItem('srn',n);};
+} catch(e){document.getElementById('rnum').value='1001';}
+</script>
+</body>
+</html>
